@@ -199,7 +199,6 @@
       attempts: {},
       failureRun: {},
       metrics: { ...INITIAL_METRICS },
-      metricsVersion: 2,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -233,31 +232,12 @@
       safe.failureRun && typeof safe.failureRun === "object"
         ? safe.failureRun
         : {};
-    const savedMetrics =
-      safe.metrics && typeof safe.metrics === "object" ? safe.metrics : {};
-
-    // Migrasi satu kali dari versi lama yang memberi nilai awal 25%.
-    // Nilai peningkatan dari misi yang sudah selesai tetap dipertahankan.
-    if (safe.metricsVersion !== 2) {
-      safe.metrics = Object.fromEntries(
-        Object.keys(INITIAL_METRICS).map((key) => {
-          const oldValue = Number(savedMetrics[key] ?? 25);
-          const adjustedValue = Number.isFinite(oldValue)
-            ? oldValue - 25
-            : 0;
-          return [key, Math.max(0, Math.min(100, adjustedValue))];
-        }),
+    safe.metrics = { ...INITIAL_METRICS, ...(safe.metrics || {}) };
+    Object.keys(safe.metrics).forEach((key) => {
+      safe.metrics[key] = Math.max(
+        0,
+        Math.min(100, Number(safe.metrics[key]) || 0),
       );
-      safe.metricsVersion = 2;
-    } else {
-      safe.metrics = { ...INITIAL_METRICS, ...savedMetrics };
-    }
-
-    Object.keys(INITIAL_METRICS).forEach((key) => {
-      const value = Number(safe.metrics[key]);
-      safe.metrics[key] = Number.isFinite(value)
-        ? Math.max(0, Math.min(100, value))
-        : 0;
     });
     return safe;
   }
@@ -267,9 +247,7 @@
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem("junior-smart-city-theme", next);
-    } catch (_) {
-      /* tema tetap diterapkan untuk sesi ini */
-    }
+    } catch (_) {}
     dom.themeToggle.innerHTML =
       next === "dark"
         ? '<i class="fa-solid fa-sun"></i>'
@@ -284,9 +262,7 @@
     let saved = "light";
     try {
       saved = localStorage.getItem("junior-smart-city-theme") || "light";
-    } catch (_) {
-      /* ignore */
-    }
+    } catch (_) {}
     setTheme(saved);
   }
 
