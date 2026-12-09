@@ -1,6 +1,19 @@
-# Junior Smart City v1.0
+# Junior Smart City v1.1
 
 Junior Smart City adalah aplikasi game edukasi berbasis web untuk peserta didik SMP usia 13–16 tahun. Pemain berperan sebagai urban planner yang menyelesaikan 20 misi untuk meningkatkan kualitas kota.
+
+## Pembaruan v1.1 — ukuran tulisan lebih besar
+
+Versi ini berfokus pada peningkatan keterbacaan di seluruh antarmuka tanpa mengubah mekanisme permainan. Ukuran teks diperbesar pada:
+
+- Header, identitas pemain, jenjang, skor, dan tombol navigasi.
+- Halaman pembuka, deskripsi, form nama/usia, label, petunjuk, dan tombol.
+- Dashboard kota, indikator performa, peta zona, judul zona, dan nomor level.
+- Cerita misi, tantangan, petunjuk, pilihan solusi, percobaan, dan feedback jawaban.
+- Progress misi, catatan pembelajaran, notifikasi, modal hasil, dan modal penalti.
+- Footer dan informasi copyright.
+
+Tipografi memiliki penyesuaian terpisah untuk desktop, tablet, ponsel, dan layar kecil agar teks lebih mudah dibaca tanpa memaksa halaman melebar. Tema gelap/terang, animasi, data pemain, skor, dan progres tetap menggunakan sistem yang sama.
 
 ## Fitur
 
