@@ -8,11 +8,11 @@
   const STORAGE_KEY = "junior-smart-city-player-profiles-v1";
   const TOTAL_MISSIONS = 20;
   const INITIAL_METRICS = {
-    energy: 25,
-    mobility: 25,
-    waste: 25,
-    green: 25,
-    digital: 25,
+    energy: 0,
+    mobility: 0,
+    waste: 0,
+    green: 0,
+    digital: 0,
   };
   const ZONES = [
     {
@@ -199,6 +199,7 @@
       attempts: {},
       failureRun: {},
       metrics: { ...INITIAL_METRICS },
+      metricsVersion: 2,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -232,12 +233,31 @@
       safe.failureRun && typeof safe.failureRun === "object"
         ? safe.failureRun
         : {};
-    safe.metrics = { ...INITIAL_METRICS, ...(safe.metrics || {}) };
-    Object.keys(safe.metrics).forEach((key) => {
-      safe.metrics[key] = Math.max(
-        0,
-        Math.min(100, Number(safe.metrics[key]) || 0),
+    const savedMetrics =
+      safe.metrics && typeof safe.metrics === "object" ? safe.metrics : {};
+
+    // Migrasi satu kali dari versi lama yang memberi nilai awal 25%.
+    // Nilai peningkatan dari misi yang sudah selesai tetap dipertahankan.
+    if (safe.metricsVersion !== 2) {
+      safe.metrics = Object.fromEntries(
+        Object.keys(INITIAL_METRICS).map((key) => {
+          const oldValue = Number(savedMetrics[key] ?? 25);
+          const adjustedValue = Number.isFinite(oldValue)
+            ? oldValue - 25
+            : 0;
+          return [key, Math.max(0, Math.min(100, adjustedValue))];
+        }),
       );
+      safe.metricsVersion = 2;
+    } else {
+      safe.metrics = { ...INITIAL_METRICS, ...savedMetrics };
+    }
+
+    Object.keys(INITIAL_METRICS).forEach((key) => {
+      const value = Number(safe.metrics[key]);
+      safe.metrics[key] = Number.isFinite(value)
+        ? Math.max(0, Math.min(100, value))
+        : 0;
     });
     return safe;
   }
